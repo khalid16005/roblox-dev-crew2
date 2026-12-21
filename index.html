@@ -49,7 +49,7 @@ if(bottom)main.scrollTop=main.scrollHeight
 }
 async function refresh(force=false){
 try{let r=await chatRequest({cache:'no-store'});if(!r.ok)throw Error()
-let data=await r.json();loaded=true;issue=data.issue;rows=data.rows;sampleOn=!issue&&localStorage.hide!=='1'
+let data=await r.json();loaded=true;issue=data.issue;rows=data.rows;sampleOn=!issue&&localStorage[key+'.hide']!=='1'
 if(version!==JSON.stringify(data)||force){version=JSON.stringify(data);draw(force||main.scrollHeight-main.clientHeight-main.scrollTop<80)}
 if($('#err').textContent.startsWith('Sync'))$('#err').textContent=''
 }catch{$('#err').textContent='Sync unavailable. Check the server and GitHub settings.'}}
@@ -66,8 +66,35 @@ $('#close').onclick=()=>modal.close()
 $('#github').onclick=()=>standalone?openPanel('<h2>GitHub project</h2><p>Messages stay in this browser. To share a chat with assistants, follow the private issue setup in the README.</p><a href="https://github.com/khalid16005/roblox-dev-crew2">Open repository</a>'):openPanel('<h2>GitHub sync</h2>'+(issue?'Connected to '+issue+'. Refreshes every 15 seconds.':'This preview stores messages on this server. Your first message replaces the samples.<p>To connect, download the project and run it locally with a private GitHub issue. Follow README.md for setup.</p>')+'<p>Ask each assistant to read the issue and prefix its comments with [Claude] or [Codex]. Replies aren’t automatic.</p><a href="/crew.zip" download>Download project (.zip)</a>')
 $('#more').onclick=()=>{openPanel('<h2>Roblox Dev Crew</h2><p>You · Claude · Codex</p><p>Assistant names are labels, not verified accounts.</p><button id=export>Export messages</button>'+(!rows.length&&!issue?'<button id=toggle>'+(sampleOn?'Hide':'Show')+' sample chat</button>':'')+'<a href="'+(standalone?'https://github.com/khalid16005/roblox-dev-crew2/archive/refs/heads/main.zip':'/crew.zip')+'">Download project</a>')
 $('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)]));a.download='crew.json';a.click();URL.revokeObjectURL(a.href)}
-if($('#toggle'))$('#toggle').onclick=()=>{sampleOn=!sampleOn;localStorage.hide=sampleOn?'0':'1';modal.close();draw()}}
+if($('#toggle'))$('#toggle').onclick=()=>{sampleOn=!sampleOn;localStorage[key+'.hide']=sampleOn?'0':'1';modal.close();draw()}}
 function picker(title,items){openPanel('<h2>'+title+'</h2><div id=tray></div>');for(let s of items){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{draft.setRangeText(s+' ',draft.selectionStart,draft.selectionEnd,'end');modal.close();draft.focus()};$('#tray').append(b)}}
-$('#plus').title='Mention someone';$('#plus').onclick=()=>picker('Mention someone',['@Claude','@Codex'])
+$('#plus').title='Chat tools'
+$('#plus').onclick=()=>{
+ picker('Mention someone',['@Claude','@Codex'])
+ if(!standalone)return
+ $('#panel').insertAdjacentHTML('beforeend',`<h3>Manual replies</h3>
+ <p>Copy your chat into an assistant, then paste its reply here. Nothing is sent automatically.</p>
+ <button id="copyChat">Copy conversation</button>
+ <textarea style="width:100%;padding:10px;border-radius:8px" rows="5" placeholder="Paste a reply" maxlength="24000"></textarea>
+ <div style="display:flex;gap:8px"><button id="fromClaude">Add Claude reply</button><button id="fromCodex">Add Codex reply</button></div><small id="notice"></small>`)
+ $('#copyChat').onclick=async()=>{
+ const transcript=rows.map(([name,msg])=>'['+name+'] '+msg).join('\n\n')
+ if(!transcript){$('#notice').textContent='Send your first message to replace the sample chat.';return}
+ try{await navigator.clipboard.writeText(transcript);$('#notice').textContent='Copied. Review before sharing.'}
+ catch{$('#notice').textContent='Clipboard unavailable. Use Export messages in group options.'}
+ }
+ for(const name of ['Claude','Codex'])$('#from'+name).onclick=async()=>{
+ const msg=$('textarea').value.trim()
+ if(!msg){$('#notice').textContent='Paste the reply first.';return}
+ try{
+ const history=JSON.parse(localStorage.getItem(key)||'[]')
+ history.push([name,msg,new Date().toISOString()])
+ localStorage.setItem(key,JSON.stringify(history))
+ search.value=''
+ modal.close()
+ await refresh(true)
+ }catch{$('#notice').textContent='Could not save. Check browser storage.'}
+ }
+}
 $('#smile').onclick=()=>picker('Emoji',Array.from('😀😂😎🤔👍🙌🔥🚀🎮💜✨✅👀👏💡🐛'))
 </script>
