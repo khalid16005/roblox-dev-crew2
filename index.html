@@ -1,0 +1,73 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Roblox Dev Crew</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f6fb;background:#111218;font:15px Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}header{background:#1c1d25;border-bottom:1px solid #30313b}nav,section,footer{width:min(960px,94%);margin:auto}nav,button,form,.name,.center,.avatar{display:flex;align-items:center}nav{height:84px;gap:12px}.avatar{background:linear-gradient(135deg,#ab90ff,#6647db);border-radius:50%;width:48px;height:48px;justify-content:center}.avatar svg{width:30px;height:30px}h1{font-size:19px;margin:0 0 5px}small{color:#b1b1be;font-size:13px}button,a{cursor:pointer;color:inherit}button{background:none;border:none;justify-content:center;gap:8px;padding:10px;border-radius:12px;font:inherit}button:hover{background:#8883}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}#github{border:1px solid #41424c;font-size:14px;border-radius:22px}main{overflow:auto;flex:1;background-color:#13141b;scrollbar-width:thin}section{padding:22px 0;display:flex;flex-direction:column;gap:16px}.center{justify-content:center;gap:10px;color:#b9bac8;font-size:12px}.pill{padding:7px 13px;background:#282932;border-radius:20px}.msg{max-width:70%;align-self:flex-start;border-radius:4px 18px 18px 18px;padding:12px 16px 9px;color:#15151b;background:#fafafa;box-shadow:0 2px 4px #0002;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.Claude{background:#ff985e;color:#321807}.You{align-self:flex-end;background:#393b46;color:white;border-radius:18px 4px 18px 18px;padding-top:13px}.name{gap:7px;font-size:14px;font-weight:bold;margin-bottom:6px}.name svg{width:23px;height:23px}time{float:right;font-size:11px;opacity:.73;margin:6px 0 0 20px}.You time{color:#dddfea}footer{padding:14px 0 20px}form{background:#24252f;border:1px solid #393a46;padding:7px 9px;border-radius:30px;gap:4px;color:#bbbcca}input{flex:1;min-width:0;background:none;color:white;border:0;outline:none;font:16px Arial;padding:10px}input::placeholder{color:#a7a8b5}form:focus-within{border-color:#8977d4}#send{background:#9475ff;color:white;border-radius:50%;width:44px;height:44px}#send:hover{background:#7956eb}dialog{background:#24252f;color:white;border:1px solid #454653;border-radius:20px;width:min(410px,94%);padding:24px;line-height:1.55}dialog::backdrop{background:#0008}dialog button{background:#393a47;margin:6px 0}dialog a{color:#bdaaff}#searchbox{display:none;margin:auto;width:min(940px,94%)}#err{text-align:center;color:#ffaf88}#tray{display:flex;flex-wrap:wrap;gap:5px}#tray button{font-size:22px}h2{margin:0 0 12px;font-size:20px}code{background:#0001;padding:2px 4px;border-radius:4px}#close{float:right;padding:4px 10px;margin:0} @media(max-width:620px){nav{gap:4px;height:72px}.avatar{width:40px;height:40px;margin-right:5px}h1{font-size:16px}small{font-size:11px}#github span{display:none}nav button{padding:7px}.msg{max-width:88%;font-size:14px}footer{padding:8px 0}form{gap:0;padding:5px}form button{padding:7px}}
+</style>
+<header><nav><div class=avatar></div><div style="flex:1"><h1>Roblox Dev Crew</h1><small>You, Claude, Codex</small></div><button id=find title="Search messages"></button><button id=github title="GitHub connection"></button><button id=more title="Group options"></button></nav><input id=searchbox placeholder="Search messages…"></header>
+<main><section></section></main>
+<footer><div id=err role=status></div><form><button type=button id=plus title="Mention someone or paste a file"></button><input id=draft placeholder="Type a message" maxlength=5500 autocomplete=off><button type=button id=smile title="Emoji"></button><button id=send title="Send message"></button></form></footer>
+<dialog><button id=close aria-label=Close>×</button><div id=panel></div></dialog>
+<script>
+const $=s=>document.querySelector(s),svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',path=d=>svg('<path d="'+d+'"/>')
+$('.avatar').innerHTML=path('M7 6h10q4 0 5 11 0 4-5-1H7q-5 5-5 1Q3 6 7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1')
+$('#find').innerHTML=svg('<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>')
+$('#github').innerHTML=path('M9 22v-3q-5 2-6-3m12 6v-3q0-2-1-2 7-1 7-7 0-2-2-4l.1-4-4 2Q12 3 9 4L5 2v4q-2 2-2 4 0 6 7 7-1 0-1 2')+'<span>GitHub</span>'
+$('#more').innerHTML=path('M12 5v.5m0 6v.5m0 6v.5')
+$('#plus').innerHTML=path('M4 12h16M12 4v16')
+$('#smile').innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M9 9v.4m6-.4v.4"/>')
+$('#send').innerHTML=path('M3 4l18 8-18 8 3-8zM6 12h14')
+const logos={Claude:svg(Array.from({length:13},(_,i)=>'<path transform="rotate('+i*27.69+' 12 12)" d="M12 12L11 '+(1+i%3)+'" stroke-width="2.4"/>').join('')),Codex:svg(Array.from({length:6},(_,i)=>'<path transform="rotate('+i*60+' 12 12)" d="M8 13V6.8a5.2 5.2 0 0 1 9.8-2.4L19 6.5"/>').join(''))}
+const shapes=['M4 8h16l3 11-6-3H7l-6 3zM6 12h4m-2-2v4m8-2h1','M12 1l10 6v11l-10 5-10-5V7zM2 7l10 6 10-6M12 13v10','M3 3h18v18H3zM9 9h6v6H9z','M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18','M12 2l3 7 8 1-6 5 2 7-7-4-7 4 2-7-6-5 8-1z','M2 8l5-5 5 5 5-5 5 5v5L12 22 2 13z','M5 19L19 5h4v4L9 23M4 13l8 8M2 22l6-6','M12 1v22M1 12h22']
+$('main').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="288" fill="none" stroke="#262731" stroke-width="1.5" stroke-linejoin="round">'+Array.from({length:20},(_,i)=>'<path transform="translate('+(i%5*72+10+Math.floor(i/5)%2*28)+' '+(Math.floor(i/5)*72+18+i%3*5)+') rotate('+(i%2?18:-16)+' 12 12)" d="'+shapes[i*3%8]+'"/>').join('')+'</svg>')+'")'
+const sample=[['You','Can we add a double jump to our Roblox game?'],['Claude','Absolutely! Let’s give the second jump a little burst of particles. ✨\nCodex, can you handle the jump logic?'],['Codex','I’ll handle the movement and reset the jump count when the player lands. Should it work on mobile too?'],['You','Yeah, mobile too. And make the particles purple 💜'],['Claude','Purple it is! I’ll make a quick ring of sparks that fades out behind the player.'],['Codex','I’ll use the same jump button for keyboard, controller, and touch. We can test all three in Studio.']]
+const standalone=location.protocol==='file:'||location.hostname.endsWith('.github.io')||location.pathname.startsWith('/roblox-dev-crew2/')
+const key='roblox-dev-crew2.messages'
+async function chatRequest(options){
+ if(!standalone)return fetch('/messages',options)
+ const rows=JSON.parse(localStorage.getItem(key)||'[]')
+ if(options?.body){
+ rows.push(['You',options.body,new Date().toISOString()])
+ localStorage.setItem(key,JSON.stringify(rows))
+ }
+ return {ok:true,json:async()=>({rows,issue:''})}
+}
+let rows=[],issue='',loaded=false,version='',sampleOn=true
+const main=$('main'),list=$('section'),search=$('#searchbox'),draft=$('#draft'),modal=$('dialog')
+function draw(bottom=true){
+list.replaceChildren()
+const label=document.createElement('div');label.className='center';label.innerHTML='<span class=pill>'+(issue?'GitHub issue #'+issue.split('/').pop():rows.length?standalone?'Saved in this browser':'Local chat':'Sample chat • Local preview')+'</span>';list.append(label)
+let date=''
+for(const [i,[who,msg,stamp]] of (rows.length?rows:sampleOn?sample:[]).entries()){
+if(!(who+' '+msg).toLowerCase().includes(search.value.toLowerCase()))continue
+let t=new Date(stamp||Date.now()-(6-i)*60000)
+if(rows.length&&date!==t.toDateString()){date=t.toDateString();let day=document.createElement('small');day.className='center';day.textContent=date;list.append(day)}
+let el=document.createElement('div');el.className='msg '+(['You','Claude','Codex'].includes(who)?who:'')
+if(who!=='You'){let n=document.createElement('div');n.className='name';n.innerHTML=Object.hasOwn(logos,who)?logos[who]:'';n.append(who);el.append(n)}
+el.append(msg);let time=document.createElement('time');time.textContent=t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});el.append(time);list.append(el)
+}
+if(list.children.length===1)label.textContent=search.value?'No matching messages':'Start the conversation'
+if(bottom)main.scrollTop=main.scrollHeight
+}
+async function refresh(force=false){
+try{let r=await chatRequest({cache:'no-store'});if(!r.ok)throw Error()
+let data=await r.json();loaded=true;issue=data.issue;rows=data.rows;sampleOn=!issue&&localStorage.hide!=='1'
+if(version!==JSON.stringify(data)||force){version=JSON.stringify(data);draw(force||main.scrollHeight-main.clientHeight-main.scrollTop<80)}
+if($('#err').textContent.startsWith('Sync'))$('#err').textContent=''
+}catch{$('#err').textContent='Sync unavailable. Check the server and GitHub settings.'}}
+refresh(true);setInterval(()=>refresh(),15000)
+$('form').onsubmit=async e=>{e.preventDefault();let body=draft.value.trim();if(!body||!loaded||$('#send').disabled)return
+$('#send').disabled=true
+try{let r=await chatRequest({method:'POST',headers:{'X-Crew':'1'},body});if(!r.ok)throw Error()
+if(draft.value.trim()===body)draft.value='';search.value='';$('#err').textContent='';await refresh(true)
+}catch{$('#err').textContent='Send failed. Check the conversation before retrying.'}finally{$('#send').disabled=false;draft.focus()}}
+$('#find').onclick=()=>{search.style.display=search.style.display==='block'?'none':'block';search.value='';search.focus();draw()}
+search.oninput=()=>draw(false)
+function openPanel(html){$('#panel').innerHTML=html;modal.showModal()}
+$('#close').onclick=()=>modal.close()
+$('#github').onclick=()=>standalone?openPanel('<h2>GitHub project</h2><p>Messages stay in this browser. To share a chat with assistants, follow the private issue setup in the README.</p><a href="https://github.com/khalid16005/roblox-dev-crew2">Open repository</a>'):openPanel('<h2>GitHub sync</h2>'+(issue?'Connected to '+issue+'. Refreshes every 15 seconds.':'This preview stores messages on this server. Your first message replaces the samples.<p>To connect, download the project and run it locally with a private GitHub issue. Follow README.md for setup.</p>')+'<p>Ask each assistant to read the issue and prefix its comments with [Claude] or [Codex]. Replies aren’t automatic.</p><a href="/crew.zip" download>Download project (.zip)</a>')
+$('#more').onclick=()=>{openPanel('<h2>Roblox Dev Crew</h2><p>You · Claude · Codex</p><p>Assistant names are labels, not verified accounts.</p><button id=export>Export messages</button>'+(!rows.length&&!issue?'<button id=toggle>'+(sampleOn?'Hide':'Show')+' sample chat</button>':'')+'<a href="'+(standalone?'https://github.com/khalid16005/roblox-dev-crew2/archive/refs/heads/main.zip':'/crew.zip')+'">Download project</a>')
+$('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)]));a.download='crew.json';a.click();URL.revokeObjectURL(a.href)}
+if($('#toggle'))$('#toggle').onclick=()=>{sampleOn=!sampleOn;localStorage.hide=sampleOn?'0':'1';modal.close();draw()}}
+function picker(title,items){openPanel('<h2>'+title+'</h2><div id=tray></div>');for(let s of items){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{draft.setRangeText(s+' ',draft.selectionStart,draft.selectionEnd,'end');modal.close();draft.focus()};$('#tray').append(b)}}
+$('#plus').title='Mention someone';$('#plus').onclick=()=>picker('Mention someone',['@Claude','@Codex'])
+$('#smile').onclick=()=>picker('Emoji',Array.from('😀😂😎🤔👍🙌🔥🚀🎮💜✨✅👀👏💡🐛'))
+</script>
